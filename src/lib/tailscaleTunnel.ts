@@ -13,8 +13,11 @@ import { getConsistentMachineId } from "@/shared/utils/machineId";
 
 const execFileAsync = promisify(execFile);
 
-const WINDOWS_TAILSCALE_BIN = "C:\\Program Files\\Tailscale\\tailscale.exe";
-const WINDOWS_TAILSCALED_BIN = "C:\\Program Files\\Tailscale\\tailscaled.exe";
+// Runtime-joined so Turbopack does not try to resolve the absolute install
+// path as a module during `next build` when Tailscale is not installed on the
+// build host (panic: path component does not exist).
+const WINDOWS_TAILSCALE_BIN = ["C:", "Program Files", "Tailscale", "tailscale.exe"].join("\\");
+const WINDOWS_TAILSCALED_BIN = ["C:", "Program Files", "Tailscale", "tailscaled.exe"].join("\\");
 
 // Runtime platform getter. A bundler (Turbopack in `next build`) constant-folds
 // `process.platform` to the BUILD machine's value on a non-Windows runner and prunes
