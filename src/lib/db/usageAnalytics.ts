@@ -297,6 +297,7 @@ export function getProviderUsageRows(
     .all(params) as ProviderUsageRow[];
 }
 
+
 export interface ModelUsageRow {
   provider: string;
   model: string;
@@ -309,7 +310,7 @@ export interface ModelUsageRow {
  * Per-model usage aggregate for the suggested-models picker.
  *
  * Groups the unified analytics source by provider + model and returns the
- * request/success/last-used fields that /api/models/suggested folds into
+ * request/success/last-used fields that `/api/models/suggested` folds into
  * RecentModelUsage. Kept next to getProviderUsageRows so the SQL stays aligned
  * with the same unifiedSource contract.
  */
@@ -320,22 +321,21 @@ export function getModelUsageRows(
   const db = getDbInstance();
   return db
     .prepare(
-      
+      `
       SELECT
         LOWER(provider) as provider,
         model as model,
         COALESCE(SUM(requests), 0) as requests,
         COALESCE(SUM(CASE WHEN success = 1 THEN requests ELSE 0 END), 0) as successfulRequests,
         MAX(timestamp) as lastUsed
-      FROM  AS _u
+      FROM ${unifiedSource} AS _u
       WHERE model IS NOT NULL AND TRIM(model) != ''
       GROUP BY LOWER(provider), model
       ORDER BY requests DESC
-    
+    `
     )
     .all(params) as ModelUsageRow[];
 }
-
 
 // ---------------------------------------------------------------------------
 
